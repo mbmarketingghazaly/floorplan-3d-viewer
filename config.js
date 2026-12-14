@@ -6,6 +6,10 @@ export default {
   developer: "Your company",
   phone: "" /* WhatsApp number in international format, e.g. 15551234567 */,
   phoneDisplay: "",
+  // Optional: display names per building code, e.g. { A: "Building A" }. Defaults to "مبنى <code>".
+  buildings: null,
+  // Optional: short description per unit "view" value, e.g. { Garden: "Quiet garden view" }.
+  viewNotes: { Garden: "إطلالة على مساحات خضراء هادئة" },
   whatsappText: (d) =>
     `مرحبًا، مهتم بالوحدة ${d.code} (${d.area} م² – إطلالة ${d.view})، ممكن التفاصيل؟`,
   whatsappPriceText: (d) =>

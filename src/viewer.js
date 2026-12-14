@@ -1253,24 +1253,12 @@ var b = (d, e = document) => e.querySelector(d),
     }</bdi>`,
   Ee = (d) => !d.dims || d.dims.split("x").length === 2,
   D = (d) => (Ee(d) ? `≈ ${W(d.w * d.l)}` : "—"),
-  A = {
-    A: "المبنى الأول",
-    B: "المبنى الثاني",
-    C: "المبنى الثالث",
-    D: "المبنى الرابع",
-    E: "المبنى الخامس",
-  },
-  he = {
-    بلازا:
-      "إطلالة على قلب الحركة والحياة داخل المشروع",
-    جاردن:
-      "مساحات خضراء مفتوحة ومشهد أكثر هدوءًا",
-    طريق: "إطلالة مرتبطة بالمشهد الخارجي والطريق",
-    عمومي:
-      "واجهة مفتوحة على الشارع الرئيسي",
-    جانبي:
-      "هدوء وخصوصية على الشارع الجانبي",
-  },
+  A =
+    R.buildings ||
+    Object.fromEntries(
+      [...new Set(U.map((u) => u.building))].map((b) => [b, `مبنى ${b}`]),
+    ),
+  he = R.viewNotes || {},
   de = R.categories,
   S = {
     bed: '<svg viewBox="0 0 24 24"><path d="M3 7v11M21 18v-6a3 3 0 0 0-3-3H9v6M3 12h18M3 15h18" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="6.5" cy="9.5" r="1.8" fill="currentColor"/></svg>',

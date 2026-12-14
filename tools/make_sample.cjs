@@ -18,7 +18,7 @@ function unit(code, W, L, rooms, partitions, windows) {
     size: [W, L], entrance: [W - 1, 0.1],
     walls, glass, footprint: [{ outer: rect(0, 0, W, L), inner: [] }], extra: [],
     rooms: rooms.map(([name, type, x, y, w, l]) => ({
-      name, type, dims: `${w.toFixed(2)} × ${l.toFixed(2)}`, w, l,
+      name, type, dims: `${w.toFixed(2)}x${l.toFixed(2)}`, w, l,
       poly: rect(x, y, w, l), anchor: [x + w / 2, y + l / 2],
     })),
   };

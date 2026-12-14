@@ -229,7 +229,7 @@
       {
         "name": "Living",
         "type": "reception",
-        "dims": "5.60 × 6.60",
+        "dims": "5.60x6.60",
         "w": 5.6,
         "l": 6.6,
         "poly": [
@@ -258,7 +258,7 @@
       {
         "name": "Kitchen",
         "type": "kitchen",
-        "dims": "3.80 × 3.60",
+        "dims": "3.80x3.60",
         "w": 3.8,
         "l": 3.6,
         "poly": [
@@ -287,7 +287,7 @@
       {
         "name": "Bath",
         "type": "bath",
-        "dims": "3.80 × 2.80",
+        "dims": "3.80x2.80",
         "w": 3.8,
         "l": 2.8,
         "poly": [
@@ -316,7 +316,7 @@
       {
         "name": "Master bedroom",
         "type": "master",
-        "dims": "5.60 × 4.80",
+        "dims": "5.60x4.80",
         "w": 5.6,
         "l": 4.8,
         "poly": [
@@ -345,7 +345,7 @@
       {
         "name": "Bedroom",
         "type": "bedroom",
-        "dims": "3.80 × 4.80",
+        "dims": "3.80x4.80",
         "w": 3.8,
         "l": 4.8,
         "poly": [
@@ -540,7 +540,7 @@
       {
         "name": "Living",
         "type": "living",
-        "dims": "7.60 × 4.60",
+        "dims": "7.60x4.60",
         "w": 7.6,
         "l": 4.6,
         "poly": [
@@ -569,7 +569,7 @@
       {
         "name": "Bedroom",
         "type": "bedroom",
-        "dims": "4.60 × 3.80",
+        "dims": "4.60x3.80",
         "w": 4.6,
         "l": 3.8,
         "poly": [
@@ -598,7 +598,7 @@
       {
         "name": "Bath",
         "type": "bath",
-        "dims": "2.80 × 3.80",
+        "dims": "2.80x3.80",
         "w": 2.8,
         "l": 3.8,
         "poly": [
