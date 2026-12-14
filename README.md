@@ -2,6 +2,8 @@
 
 An open-source, browser-based 3D viewer for apartment and real-estate floor plans. Give it a JSON file describing each unit's walls, windows and rooms, and it renders an interactive 3D model that buyers can rotate, explore room by room and walk through, on desktop and mobile.
 
+**Live demo:** https://mbmarketingghazaly.github.io/floorplan-3d-viewer/
+
 Built with [Three.js](https://threejs.org/). Static files only: no build step, no backend, no CDN at runtime.
 
 > **Status:** early. The viewer was first built for a single real-estate project and is now being generalised into a reusable tool. Expect breaking changes to the data format before 1.0. Feedback and issues are welcome.
