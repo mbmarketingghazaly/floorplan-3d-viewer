@@ -1338,7 +1338,7 @@ var te = (d, e = 12) =>
     }
     _buildHeader() {
       this.header.innerHTML = "";
-      for (let e of ["A", "B", "C", "D", "E"]) {
+      for (let e of Object.keys(A)) {
         let s = this.units.filter((o) => o.building === e).length,
           t = C(
             "button",
