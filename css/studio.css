@@ -1,0 +1,5 @@
+/* Neutral presentation studio, not a depiction of delivered finishes or daylight. */
+#stage{background:radial-gradient(ellipse at 50% 20%,#fffdf6 0%,#f1eee4 60%,#e6e2d6 100%)}
+.tools{max-width:calc(100% - 28px);flex-wrap:wrap}
+#btn-smart-walls[aria-pressed=true]{background:var(--olive-xl);color:var(--olive-d);box-shadow:inset 0 0 0 1px var(--olive-l)}
+#btn-reset-scene span,#btn-smart-walls span{line-height:1.3}

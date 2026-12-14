@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Floorplan 3D Viewer</title>
+  <meta name="description" content="Open-source 3D floor-plan viewer for real-estate units (Three.js, no build step)." />
+  <meta name="theme-color" content="#889549" />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+  </script>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/startup.css" />
+  <link rel="stylesheet" href="css/studio.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+  <script src="boot.js" defer></script>
+
+</head>
+<body data-mode="iso" aria-busy="true">
+  <section id="startup" class="startup" aria-labelledby="startup-title">
+    <div class="startup-card">
+      <h1 id="startup-title">جاري تجهيز المعاينة…</h1>
+      <p id="startup-message" role="status" aria-live="polite">لحظات ونجهّز الوحدات والمخططات.</p>
+      <button id="startup-retry" type="button" hidden>إعادة المحاولة</button>
+      <a id="startup-contact" href="https://wa.me/" target="_blank" rel="noopener" hidden>تواصل معنا على واتساب</a>
+    </div>
+  </section>
+  <noscript><div class="startup"><p>المعاينة تحتاج JavaScript. فعّله من إعدادات المتصفح ثم أعد تحميل الصفحة.</p></div></noscript>
+
+  <!-- ====== top bar ====== -->
+  <header id="top">
+    <div class="brand">
+      <span class="logo"><i class="logo-mark"></i></span>
+      <div class="brand-txt">
+        <b>Floorplan 3D</b>
+        <span>معاينة ثلاثية الأبعاد للوحدات · بني سويف الجديدة</span>
+      </div>
+    </div>
+    <nav id="buildings" class="tabs" aria-label="المباني"></nav>
+    <div class="filters">
+      <label><span>غرف النوم</span>
+        <select id="f-beds" aria-label="غرف النوم"><option value="0">كل الغرف</option><option value="3">3 غرف نوم</option><option value="4">4 غرف نوم</option></select>
+      </label>
+      <label><span>الإطلالة</span>
+        <select id="f-view" aria-label="الإطلالة"><option value="">كل الإطلالات</option><option value="بلازا">بلازا</option><option value="جاردن">جاردن</option><option value="عمومي">عمومي</option><option value="طريق">طريق</option><option value="جانبي">جانبي</option></select>
+      </label>
+    </div>
+    <button id="btn-all" class="all-btn" title="تصفّح كل الوحدات وقارن بينها">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor"/></svg>
+      <span>كل الوحدات</span>
+    </button>
+  </header>
+  <div id="units" class="chips" aria-label="النماذج"></div>
+
+  <!-- ====== 3D stage ====== -->
+  <main id="main">
+    <div id="stage">
+      <div id="labels"></div>
+      <div id="hover-card"></div>
+      <div id="room-card"></div>
+      <div id="loader"><div class="spin"></div><span>جاري تجهيز الوحدة…</span></div>
+
+      <!-- view modes + auto tour -->
+      <div class="modes-wrap">
+        <div class="modes">
+          <button data-mode="iso" class="on" title="منظور ثلاثي الأبعاد">منظور</button>
+          <button data-mode="top" title="مسقط أفقي من فوق">من فوق</button>
+          <button data-mode="walk" title="جولة داخل الغرفة">جولة داخلية</button>
+        </div>
+        <button id="btn-tour" class="tour-btn" title="عرض تلقائي يمر على كل الغرف (مسافة)"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> عرض تلقائي</button>
+      </div>
+
+      <!-- walk-mode bar -->
+      <div id="walkbar">
+        <button id="wb-prev" title="الغرفة السابقة"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div id="wb-room"></div>
+        <button id="wb-next" title="الغرفة التالية"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <span class="wb-hint">اسحب للنظر حولك · عجلة الماوس للتقدّم</span>
+        <button id="wb-exit">خروج من الجولة</button>
+      </div>
+      <div id="minimap" title="مكانك في الوحدة"><canvas width="150" height="120"></canvas></div>
+
+      <p class="mobile-gesture-hint">اسحب للتدوير · قرّب بإصبعين</p>
+      <button id="mobile-tools-toggle" type="button" aria-expanded="false" aria-controls="viewer-tools">أدوات العرض <span aria-hidden="true">☷</span></button>
+      <!-- toolbar -->
+      <div class="tools" id="viewer-tools" aria-label="أدوات العرض">
+        <button id="btn-reset-scene" title="إعادة عرض الوحدة كاملة وإلغاء التقريب والتحريك" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>إعادة الضبط</span></button>
+        <button id="btn-smart-walls" type="button" class="on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V7l9-4 9 4v13M3 20h18M12 3v8M3 12l9 4 9-4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg><span>جدران ذكية</span></button>
+        <button data-opt="labels" class="on" title="إظهار أسماء الغرف ومقاساتها"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>المقاسات</span></button>
+        <button data-opt="colorRooms" title="تلوين الغرف حسب النوع (استقبال / نوم / حمامات / مطبخ)"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 10c0-3.9-4.5-7-10-7z" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="7.5" cy="11.5" r="1.4" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1.4" fill="currentColor"/></svg><span>تلوين</span></button>
+        <button data-opt="grid" title="شبكة 1 × 1 متر لإدراك المساحة"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><span>شبكة 1م</span></button>
+        <button data-opt="scale" class="on" title="مرجع للمقياس: شخص وسيارة"><svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2" fill="currentColor"/><path d="M12 7v7m0 0-3 7m3-7 3 7M7 10h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span>المقياس</span></button>
+        <button data-opt="fullWalls" title="عرض الجدران كاملة وإيقاف القص الذكي مؤقتًا"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12M4 20h16M12 4v16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg><span>الجدران</span></button>
+        <button data-opt="autoRotate" class="on" title="دوران تلقائي"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span>دوران</span></button>
+        <span class="sep"></span>
+        <button id="btn-shot" title="حفظ صورة للوحدة"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.8" fill="none"/></svg><span>صورة</span></button>
+        <button id="btn-full" title="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span>شاشة</span></button>
+        <button id="btn-help" title="مساعدة"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span>مساعدة</span></button>
+      </div>
+    </div>
+
+    <!-- ====== side panel / bottom sheet ====== -->
+    <button id="sheet-backdrop" type="button" aria-label="إغلاق تفاصيل الوحدة" tabindex="-1"></button>
+    <aside id="side" aria-label="تفاصيل الوحدة">
+      <div id="sheet-handle">
+        <span class="grip"></span>
+        <div class="sh-row">
+          <button id="sh-prev" class="sh-nav" title="الوحدة السابقة"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="sheet-toggle" type="button" aria-controls="panel" aria-expanded="false">
+            <span id="sheet-summary"></span>
+            <span class="sheet-action">تفاصيل الوحدة <span aria-hidden="true">↑</span></span>
+          </button>
+          <button id="sh-next" class="sh-nav" title="الوحدة التالية"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div id="panel" tabindex="-1"></div>
+      <a id="mobile-contact" href="https://wa.me/" target="_blank" rel="noopener">اسأل عن الوحدة على واتساب</a>
+    </aside>
+  </main>
+
+  <div id="toast" role="status"></div>
+
+  <!-- ====== all units overview + compare ====== -->
+  <div id="overview" class="overlay">
+    <div class="ov-box">
+      <div class="ov-head">
+        <div><h2>كل الوحدات <small id="ov-count"></small></h2><p>اختار اللي يناسبك وقارن لحد 3 وحدات جنب بعض</p></div>
+        <button class="close" aria-label="إغلاق">×</button>
+      </div>
+      <div class="ov-tools">
+        <div id="ov-filters">
+          <div class="fgroup"><span>المبنى</span>
+            <button data-f="building" data-v="" class="on">الكل</button><button data-f="building" data-v="A">A</button><button data-f="building" data-v="B">B</button><button data-f="building" data-v="C">C</button><button data-f="building" data-v="D">D</button><button data-f="building" data-v="E">E</button>
+          </div>
+          <div class="fgroup"><span>غرف النوم</span>
+            <button data-f="beds" data-v="0" class="on">الكل</button><button data-f="beds" data-v="3">3</button><button data-f="beds" data-v="4">4</button>
+          </div>
+          <div class="fgroup"><span>الإطلالة</span>
+            <button data-f="view" data-v="" class="on">الكل</button><button data-f="view" data-v="بلازا">بلازا</button><button data-f="view" data-v="جاردن">جاردن</button><button data-f="view" data-v="عمومي">عمومي</button><button data-f="view" data-v="طريق">طريق</button><button data-f="view" data-v="جانبي">جانبي</button>
+          </div>
+        </div>
+        <label class="sort">ترتيب
+          <select id="ov-sort"><option value="code">حسب الكود</option><option value="areaAsc">المساحة: من الأصغر</option><option value="areaDesc">المساحة: من الأكبر</option></select>
+        </label>
+      </div>
+      <div id="ov-grid" class="ov-grid"></div>
+      <div id="cmp-bar">
+        <div id="cmp-list"></div>
+        <div class="cmp-actions"><button id="cmp-clear" class="btn small ghost">مسح</button><button id="cmp-open" class="btn small" disabled>قارن</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="compare" class="overlay">
+    <div class="cmp-box">
+      <div class="ov-head"><h2>مقارنة الوحدات</h2><button class="close" aria-label="إغلاق">×</button></div>
+      <div id="cmp-body"></div>
+    </div>
+  </div>
+
+  <!-- help -->
+  <div id="help" class="overlay">
+    <div class="help-box">
+      <button class="close" aria-label="إغلاق">×</button>
+      <h3>إزاي تستخدم المعاينة؟</h3>
+      <ul>
+        <li><b>التدوير:</b> اسحب بالماوس أو بإصبع واحد. <b>التقريب:</b> عجلة الماوس أو قرّب إصبعين. <b>التحريك:</b> الزر الأيمن أو إصبعين.</li>
+        <li><b>الغرف:</b> اضغط على أي غرفة في النموذج أو في القائمة لتظهر مقاساتها، واضغط «جولة داخلية» عشان تقف جواها بارتفاع نظر طبيعي.</li>
+        <li><b>عرض تلقائي:</b> يمرّ على كل الغرف واحدة واحدة بمقاساتها — مناسب لعرض الوحدة للعميل.</li>
+        <li><b>تلوين:</b> يلوّن الغرف حسب نوعها (استقبال / نوم / حمامات / مطبخ) عشان تشوف توزيع المساحات على النموذج نفسه.</li>
+        <li><b>المقياس:</b> فعّل «شبكة 1م» و«المقياس» (شخص 1.75 م وسيارة 4.5 م) عشان تحس بالمساحة الحقيقية. وفي وضع «من فوق» تظهر الأبعاد الكلية للوحدة.</li>
+        <li><b>كل الوحدات:</b> تصفّح الـ 25 نموذج بالفلاتر وقارن لحد 3 وحدات جنب بعض.</li>
+        <li><b>الاستوديو:</b> بيئة العرض والإضاءة وألوان الخامات توضيحية، وليست مواصفات تسليم أو محاكاة لمسار الشمس.</li>
+        <li><b>جدران ذكية:</b> تخفّض الأجزاء العالية من الجدران القريبة حسب زاوية الكاميرا في وضع المنظور. «الجدران» يعرض الارتفاع الكامل، و«إعادة الضبط» يرجّع عرض الوحدة كاملة من غير تغيير اختيارك.</li>
+        <li><b>الكيبورد:</b> الأسهم ← → للتنقل بين الوحدات (وبين الغرف في الجولة)، مسافة للعرض التلقائي، Esc للرجوع.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

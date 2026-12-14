@@ -1,0 +1,6 @@
+google_drive/
+node_modules/
+.vercel/
+__pycache__/
+test-results/
+playwright-report/

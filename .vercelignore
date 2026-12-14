@@ -1,0 +1,15 @@
+.git/
+google_drive/
+node_modules/
+test-results/
+playwright-report/
+tests/
+tools/
+playwright.config.cjs
+README.md
+TESTING.md
+package.json
+package-lock.json
+docs/
+.github/
+CONTRIBUTING.md

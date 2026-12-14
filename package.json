@@ -1,0 +1,41 @@
+{
+  "name": "floorplan-3d-viewer",
+  "version": "1.0.0",
+  "description": "Open-source 3D floor-plan viewer for real-estate units. Three.js, static, no build step.",
+  "main": "src/viewer.js",
+  "scripts": {
+    "test": "python3 tools/check_site.py && node tools/test_browser.cjs",
+    "test:browser": "node tools/test_browser.cjs",
+    "serve": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "vendor:sync": "node tools/sync_vendor.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mbmarketingghazaly/floorplan-3d-viewer.git"
+  },
+  "keywords": [
+    "threejs",
+    "floor-plan",
+    "real-estate",
+    "3d-viewer",
+    "webgl"
+  ],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/mbmarketingghazaly/floorplan-3d-viewer/issues"
+  },
+  "homepage": "https://github.com/mbmarketingghazaly/floorplan-3d-viewer",
+  "devDependencies": {
+    "@fontsource-variable/cairo": "^5.3.0",
+    "@playwright/test": "^1.64.1",
+    "@sparticuz/chromium": "^149.0.0"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "engines": {
+    "node": "^22.17.0 || >=24.0.0"
+  },
+  "license": "MIT",
+  "type": "module"
+}
